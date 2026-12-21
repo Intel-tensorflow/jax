@@ -1,0 +1,29 @@
+diff --git a/xla/codegen/intrinsic/cpp/BUILD b/xla/codegen/intrinsic/cpp/BUILD
+index 4361030162..56e3c85c1c 100644
+--- a/xla/codegen/intrinsic/cpp/BUILD
++++ b/xla/codegen/intrinsic/cpp/BUILD
+@@ -174,6 +174,7 @@ cc_ir_header(
+     name = "ynnpack_unary_ll",
+     src = "ynnpack_unary.cc",
+     copts = ["-fbuiltin"],
++    x86_64_copts = ["-mfma"],
+     deps = [
+         ":cpp_context_provider",
+         ":vector_ops",
+diff --git a/xla/stream_executor/sycl/sycl_gpu_runtime.cc b/xla/stream_executor/sycl/sycl_gpu_runtime.cc
+index 8612cdecfc..d0829ff05a 100644
+--- a/xla/stream_executor/sycl/sycl_gpu_runtime.cc
++++ b/xla/stream_executor/sycl/sycl_gpu_runtime.cc
+@@ -46,11 +46,8 @@ absl::Status IsValidDeviceOrdinal(int device_ordinal,
+ // Returns true if the oneAPI version is 2024.2 or newer.
+ // oneAPI 2024.2 corresponds to __LIBSYCL_MAJOR_VERSION == 7 and
+ // __LIBSYCL_MINOR_VERSION == 2.
+-// oneAPI 2025.x corresponds to __LIBSYCL_MAJOR_VERSION == 8, and
+-// oneAPI 2026.x corresponds to __LIBSYCL_MAJOR_VERSION == 9.
+ bool IsOneAPIVersionAtLeast2024_2() {
+-  return ((__LIBSYCL_MAJOR_VERSION == 7) && (__LIBSYCL_MINOR_VERSION >= 2)) ||
+-         (__LIBSYCL_MAJOR_VERSION >= 8);
++  return (__LIBSYCL_MAJOR_VERSION >= 7) && (__LIBSYCL_MINOR_VERSION >= 2);
+ }
+ 
+ absl::Status MemcpyDeviceToHost(::sycl::queue* stream_handle, void* dst_host,
